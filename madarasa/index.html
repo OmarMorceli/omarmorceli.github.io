@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مدارسة</title>
+<meta name="claude:search" content="تطبيق تعليمي لتلميذ السنة الأولى ابتدائي لتعلّم قراءة الحروف العربية: اثنا عشر حرفًا بترتيب الكتاب المدرسي، في كل حرف ستة تمارين قصيرة بأصوات مسجّلة: اكتشاف الحرف، البحث عنه، سماع المقطع، اختيار الصورة، تركيب كلمة، وقراءة جملة مشكولة. فيه ملف للطفل ومسار دروس ونجوم وجوائز ولوحة للوليّ، ويُثبّت على الهاتف كتطبيق.">
+<meta name="theme-color" content="#163a63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مدارسة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d9f0ff,#0d2036);--card:light-dark(#fff,#18324f);--ink:light-dark(#163a63,#e8f3ff);--soft:light-dark(#5d7fa6,#9fbcdb);
+--blue:#1f5fae;--deep:light-dark(#163a63,#0a1828);--coral:#ff6a4d;--gold:#ffc21a;--green:#22a861;--line:light-dark(#c4e0f5,#284a70);
+--ui:"Baloo Bhaijaan 2",system-ui,"Segoe UI",Tahoma,sans-serif;--ar:"Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--ui);overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.ar{font-family:var(--ar)}
+#app{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 24px}
+.hl{color:var(--coral)}
+.tile.ok .hl{color:#ffe066}
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.round{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 3px 0 var(--line);flex:none}
+.round svg{width:28px;height:28px}
+.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dots i{height:12px;flex:1;max-width:46px;border-radius:6px;background:var(--line)}
+.dots i.on{background:var(--gold)}.dots i.cur{background:var(--coral)}
+/* owl + bubble */
+.guide{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.owl{width:84px;height:84px;flex:none}
+.owl .e{transform-origin:50% 41%;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bubble{position:relative;background:var(--card);border-radius:22px;padding:12px 18px;font-size:22px;font-weight:700;box-shadow:0 3px 0 var(--line);flex:1}
+.bubble::before{content:"";position:absolute;right:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left-color:var(--card)}
+.stage{flex:1;display:flex;flex-direction:column;gap:14px}
+/* cards & tiles */
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{white-space:nowrap;background:var(--card);border-radius:22px;box-shadow:0 5px 0 var(--line);display:grid;place-items:center;font-family:var(--ar);font-weight:700;transition:transform .12s,background .2s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile.ok{background:var(--green);color:#fff;box-shadow:0 5px 0 #17804a}
+.tile.dim{opacity:.35}
+.tile.lit{outline:5px solid var(--gold)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.12)}}
+.big{font-size:min(44vw,190px);line-height:1.25;padding:0 30px;margin:0 auto}
+.syl{font-size:44px;min-height:84px;padding-bottom:6px}
+.let{font-size:46px;aspect-ratio:1}
+.pic{padding:10px 6px 12px;gap:2px;align-content:center}
+.pic .em{font-size:clamp(52px,15vw,84px);line-height:1.2;font-family:system-ui}
+.pic .w{font-size:clamp(24px,6.5vw,34px)}
+.pics .pic{padding:22px 6px 18px;min-height:min(42vh,320px)}
+.pic .f{font-size:20px;color:var(--soft);font-weight:500}
+.cta{background:var(--coral);color:#fff;border-radius:999px;font-size:26px;font-weight:800;padding:12px 36px;box-shadow:0 5px 0 #c8452d;align-self:center;min-height:64px;display:flex;align-items:center;gap:10px}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 #c8452d}
+.cta[disabled]{opacity:.35}
+.cta svg{width:28px;height:28px}
+.ear{background:var(--blue);color:#fff;border-radius:50%;width:92px;height:92px;display:grid;place-items:center;margin:0 auto;box-shadow:0 5px 0 #123e75}
+.ear svg{width:46px;height:46px}
+.slots{display:flex;gap:10px;justify-content:center}
+.slot{width:92px;height:92px;border:4px dashed var(--soft);border-radius:20px;display:grid;place-items:center;font-family:var(--ar);font-size:42px;font-weight:700}
+.slot.f{border-style:solid;border-color:var(--green);background:var(--card)}
+.word{white-space:nowrap;font-family:var(--ar);font-size:64px;font-weight:700;text-align:center;line-height:1.5}
+.sent{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sent .tile{font-size:38px;padding:4px 18px 12px}
+.emo{font-size:84px;text-align:center;line-height:1.1;font-family:system-ui}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* home */
+.hero{background:var(--deep);color:#fff;border-radius:0 0 34px 34px;margin:-12px -14px 18px;padding:18px 20px 22px;display:flex;align-items:center;gap:14px}
+.hero h1{margin:0;font-size:44px;line-height:1.05}
+.hero p{margin:2px 0 0;font-size:18px;opacity:.85}
+.hero .owl{width:96px;height:96px}
+.score{margin-inline-start:auto;background:#ffffff1f;border-radius:999px;padding:6px 14px;font-size:24px;font-weight:800;display:flex;align-items:center;gap:6px;flex:none}
+.score svg{width:26px;height:26px}
+.path{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px}
+.stone{display:flex;flex-direction:column;align-items:center;gap:2px;width:132px}
+.stone:nth-child(4n+1){align-self:flex-start;margin-inline-start:12%}
+.stone:nth-child(4n+2){align-self:center}
+.stone:nth-child(4n+3){align-self:flex-end;margin-inline-end:12%}
+.stone:nth-child(4n){align-self:center}
+.stone .c{width:116px;height:116px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:var(--ar);font-size:62px;font-weight:700;box-shadow:0 7px 0 var(--line);position:relative}
+.stone.next .c{background:var(--coral);color:#fff;box-shadow:0 7px 0 #c8452d;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.stone.done .c{background:var(--gold);color:var(--deep);box-shadow:0 7px 0 #d39b00}
+.stone.lock .c{opacity:.5}
+.stone .c svg{position:absolute;width:34px;height:34px;bottom:-4px;left:-4px}
+.stars{display:flex;gap:2px;height:28px}
+.stars svg{width:26px;height:26px}
+.parent{align-self:center;color:var(--soft);font-size:17px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);min-height:44px}
+/* finish */
+.fin{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding-top:20px}
+.fin h2{font-size:40px;margin:0;line-height:1.2}
+.fin .stars{height:auto;gap:8px}
+.fin .stars svg{width:72px;height:72px;animation:pop .5s backwards}
+.fin .stars svg:nth-child(2){animation-delay:.25s}.fin .stars svg:nth-child(3){animation-delay:.5s}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* parent panel */
+.sheet{position:fixed;inset:0;background:#0009;display:grid;place-items:end center;z-index:9}
+.sheet>div{background:var(--card);width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px 28px;font-size:17px}
+.sheet h3{margin:0 0 6px;font-size:26px}
+.sheet table{width:100%;border-collapse:collapse;margin:10px 0}
+.sheet td,.sheet th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
+.sheet th{color:var(--soft);font-weight:500;font-size:15px}
+.sheet .btn{border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;font-size:16px}
+.sheet .btn.warn{border-color:var(--coral);color:var(--coral)}
+.note{font-size:15px;color:var(--soft);margin:6px 0}
+.start{position:fixed;inset:0;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:8;text-align:center;padding:20px}
+.start .owl{width:150px;height:150px}
+.start h1{font-size:54px;margin:0;line-height:1}
+.start p{margin:0;font-size:20px;opacity:.85}
+@media (max-width:420px){.syl{font-size:38px}.let{font-size:38px}.slot{width:76px;height:76px;font-size:36px}.word{font-size:52px}.sent .tile{font-size:32px}.bubble{font-size:19px}.owl{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#app{padding:0;max-width:none}
+.page{max-width:760px;width:100%;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+.lesson{max-width:760px;width:100%;margin:0 auto;padding:12px 14px 24px;min-height:100%;display:flex;flex-direction:column}
+.nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 var(--line);z-index:5}
+.nav button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;font-size:16px;font-weight:700;color:var(--soft);padding:4px;border-radius:16px;min-height:60px}
+.nav button svg{width:30px;height:30px}
+.nav button.on{color:var(--coral);background:light-dark(#fff1ed,#2a2330)}
+.hero .me{font-size:64px;line-height:1;background:#ffffff1f;border-radius:50%;width:88px;height:88px;display:grid;place-items:center;flex:none;font-family:system-ui}
+.today{display:flex;align-items:center;gap:14px;background:var(--coral);color:#fff;border-radius:28px;padding:14px 18px;box-shadow:0 6px 0 #c8452d;width:100%;text-align:start;margin-bottom:8px}
+.today .c{width:78px;height:78px;border-radius:50%;background:#fff;color:var(--coral);display:grid;place-items:center;font-size:48px;font-weight:700;flex:none}
+.today b{display:block;font-size:28px;line-height:1.1}.today small{font-size:20px;opacity:.9}
+.today>span:nth-child(2){flex:1}.today svg{width:40px;height:40px;flex:none}
+.today:active{transform:translateY(3px);box-shadow:0 3px 0 #c8452d}
+.unit{font-size:20px;color:var(--soft);margin:18px 4px 0;font-weight:700}
+.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gf{padding:12px 4px;gap:2px;align-content:center}
+.gf .em{font-size:56px;line-height:1.2;font-family:system-ui}.gf .ar{font-size:28px}
+.gf.off{opacity:.45}.gf .stars svg{width:20px;height:20px}
+.onb{max-width:560px;margin:0 auto;padding:30px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.onb .owl{width:120px;height:120px}.onb h1{margin:0;font-size:46px;line-height:1}.onb p{margin:0;font-size:22px}
+.onb input{font:700 28px var(--ui);text-align:center;width:100%;padding:12px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+.onb input:focus{outline:none;border-color:var(--coral)}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.av{font-size:46px;aspect-ratio:1;font-family:system-ui}
+.giftbig{font-size:120px;line-height:1.1;animation:pop .6s;font-family:system-ui}
+.note2{font-size:22px;margin:0;font-weight:700}
+.cta.blue{background:var(--blue);box-shadow:0 5px 0 #123e75}
+.pp h2{font-size:32px;margin:6px 0}.pp h3{font-size:22px;margin:18px 0 6px}
+.pp table{width:100%;border-collapse:collapse;font-size:16px}
+.pp td,.pp th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:start}
+.pp th{color:var(--soft);font-weight:500;font-size:14px}
+.pp .lt{font-size:26px}.mut{color:var(--soft);font-size:15px}.sm{font-size:13px}
+.pp .btn{border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;font-size:16px;background:var(--card)}
+.pp .btn.warn{border-color:var(--coral);color:var(--coral)}
+.pp .row{justify-content:flex-start}
+.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em;align-items:center;gap:8px;font-size:15px;margin:4px 0}
+.drow i{display:block;height:14px;border-radius:7px;background:var(--gold)}
+.hero{margin:-12px -14px 14px}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<div class="start" id="start">
+  <svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg>
+  <h1>مُدَارَسَة</h1>
+  <p>نَتَعَلَّمُ الحُرُوفَ مَعَ البُومَةِ</p>
+  <button class="cta" id="go"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 5v14L6 12z"/></svg>اِبْدَأْ</button>
+</div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+  <g id="owl"><ellipse cx="50" cy="60" rx="35" ry="36" fill="#9a6540"/><path d="M16 30 L30 36 L22 48Z M84 30 L70 36 L78 48Z" fill="#9a6540"/><ellipse cx="50" cy="70" rx="23" ry="24" fill="#f2d5ac"/><path d="M38 66q4 3 8 0M54 66q4 3 8 0M44 76q4 3 8 0" stroke="#d5ae7c" stroke-width="2.5" fill="none"/><circle cx="36" cy="44" r="14" fill="#fff"/><circle cx="64" cy="44" r="14" fill="#fff"/><g class="e"><circle cx="37" cy="45" r="6.5" fill="#132235"/><circle cx="63" cy="45" r="6.5" fill="#132235"/><circle cx="39" cy="43" r="2" fill="#fff"/><circle cx="65" cy="43" r="2" fill="#fff"/></g><path d="M45 54 L55 54 L50 62Z" fill="#ffb21a"/><path d="M27 16 L50 8 L73 16 L50 24Z" fill="#163a63"/><path d="M70 17v10" stroke="#ffc21a" stroke-width="2.5"/><circle cx="70" cy="28" r="3" fill="#ffc21a"/></g>
+  <path id="star" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/>
+  </defs>
+</svg>
+
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
