@@ -33,7 +33,7 @@ function findLetter(L,C){
 function listen(L,C){
  const st=frame('اِسْمَعْ وَاخْتَرْ');
  const learned=LETTERS.slice(0,C.i).map(x=>x.c).reverse();
- const pool=[...new Set([...learned,...L.sim])].filter(x=>x!==L.c);
+ const pool=[...new Set([...learned,...L.sim])].filter(x=>x!==L.c&&!'اةى'.includes(x));
  const rounds=[{opts:['a','u','i'].map(v=>L.c+V[v])},{opts:['a','u','i'].map(v=>L.c+LONG[v])}];
  for(let k=0;k<2;k++){const v=pick(['a','u','i']);const oth=shuffle(pool.slice(0,4)).slice(0,2);rounds.push({opts:[L.c,...oth].map(c=>c+V[v]),fixed:L.c+V[v]})}
  let r=0;

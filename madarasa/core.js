@@ -26,7 +26,7 @@ const owl='<svg class="owl" viewBox="0 0 100 100" aria-hidden="true"><use href="
 
 /* ---------- الحالة ---------- */
 const KEY='madarasa-v2';
-const DEF=()=>({v:2,name:'',av:'',set:{mins:{ar:12,ma:10},rate:1,sfx:true,all:false},les:{},days:{},extra:{},err:{},log:[]});
+const DEF=()=>({v:2,name:'',av:'',set:{mins:{ar:12,ma:10},rate:1,sfx:true,all:false},les:{},days:{},extra:{},err:{},merr:{},log:[]});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==2){
@@ -35,7 +35,7 @@ if(!S||S.v!==2){
   if(o){S.name=o.name||'';S.av=o.av||'';S.set.all=!!o.all;for(const c in (o.L||{}))S.les[c]=o.L[c];for(const d in (o.days||{}))S.days[d]={ar:o.days[d]}}}catch(e){}
 }
 S.set=Object.assign(DEF().set,S.set||{});S.set.mins=Object.assign({ar:12,ma:10},S.set.mins||{});
-['les','days','extra','err'].forEach(k=>S[k]=S[k]||{});S.log=S.log||[];
+['les','days','extra','err','merr'].forEach(k=>S[k]=S[k]||{});S.log=S.log||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rec=id=>S.les[id]||(S.les[id]={stars:0,tries:0,secs:0,last:null});
 const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

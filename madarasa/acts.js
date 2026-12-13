@@ -31,26 +31,120 @@ function vocabPick(Ls,C){
  };
  play();
 }
-/* كم مقطعًا؟ */
-function claps(Ls,C){
- const N=Ls.type==='ears'?4:3;
- const by=[1,2,3].map(n=>shuffle(CLAPS.filter(x=>x[2]===n)));
- const order=shuffle(Array.from({length:N},(_,k)=>by[k%3][k/3|0]));let r=0;
- const st=frame('كَمْ مَقْطَعًا؟');
+/* الصوت الأول: أي صورة تبدأ بنفس الصوت؟ (الجولة الأولى تقوم بها البومة كمثال) */
+const FIRST=[['ب',[['بَطَّة','🦆'],['بَاب','🚪'],['بَقَرَة','🐄'],['بَيْت','🏠']]],['م',[['مَوْز','🍌'],['مِفْتَاح','🔑'],['مِلْح','🧂'],['مِسْطَرَة','📏']]],
+ ['ق',[['قَمَر','🌙'],['قَلَم','✏️'],['قِرْد','🐒'],['قِطّ','🐈']]],['ج',[['جَمَل','🐪'],['جَزَر','🥕'],['جَرَس','🔔']]],['س',[['سَمَكَة','🐟'],['سَاعَة','⌚'],['سَيَّارَة','🚗'],['سِكِّين','🔪']]],
+ ['ف',[['فِيل','🐘'],['فَرَاشَة','🦋'],['فَأْس','🪓'],['فَم','👄']]],['د',[['دِيك','🐓'],['دَجَاجَة','🐔'],['دُلْفِين','🐬']]],['ك',[['كِتَاب','📖'],['كُرَة','⚽'],['كَعْكَة','🎂']]],['ح',[['حِصَان','🐎'],['حَلِيب','🥛'],['حَافِلَة','🚌']]]];
+function firstSound(Ls,C){
+ const N=4;const gs=shuffle(FIRST).slice(0,N);let r=0;
+ const st=frame('بِنَفْسِ الصَّوْتِ');
  const play=async()=>{
   if(!alive(C))return;
-  const [w,e,n]=order[r];
-  st.innerHTML=`<button class="tile pic bigpic" id="wd"><span class="em">${e}</span><span class="w">${w}</span></button>
-  <div class="grid g3">${[1,2,3].map(k=>`<button class="tile clap" data-n="${k}"><span>${'👏'.repeat(k)}</span><b>${k}</b></button>`).join('')}</div>${dots(N,r)}`;
-  const hear=()=>say(w,{slow:1});$('#wd').onclick=hear;
-  setPrompt('كَمْ مَقْطَعًا فِي الكَلِمَةِ؟',async()=>{await say(SAY2.claps);hear()});
-  if(r===0)await say(SAY2.claps);if(!alive(C))return;hear();
-  let busy=false;
-  st.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{
+  const [ch,ws]=gs[r];const [t,ans]=shuffle(ws);const others=shuffle(FIRST.filter(g=>g[0]!==ch)).slice(0,2).map(g=>pick(g[1]));
+  const opts=shuffle([ans,...others]);const demo=r===0;
+  st.innerHTML=`${demo?'<p class="demo">مِثَال: البُومَةُ تَلْعَبُ أَوَّلًا</p>':''}<button class="tile pic bigpic" id="wd"><span class="em">${t[1]}</span><span class="w">${t[0]}</span></button>
+  <div class="grid g3">${opts.map(([w,e])=>`<button class="tile pic" data-w="${w}"><span class="em">${e}</span><span class="w">${w}</span></button>`).join('')}</div>${dots(N,r)}`;
+  const bs=[...st.querySelectorAll('[data-w]')];let busy=true;
+  const firstHL=(el,w)=>{el.querySelector('.w').innerHTML=`<span class="hl">${w.slice(0,2)}</span>${w.slice(2)}`};
+  const names=async()=>{for(const b of bs){if(!alive(C))return;b.classList.add('lit');await say(b.dataset.w);b.classList.remove('lit');await wait(120)}};
+  const ask=async()=>{busy=true;await say(SAY2.fs1);if(!alive(C))return;await say(t[0],{slow:1});await names();busy=false};
+  $('#wd').onclick=()=>say(t[0],{slow:1});
+  setPrompt('أَيُّ صُورَةٍ تَبْدَأُ مِثْلَهَا؟',ask);
+  if(demo){
+   await say(SAY2.fsDemo);if(!alive(C))return;await ask();busy=true;
+   const b=bs.find(x=>x.dataset.w===ans[0]);b.classList.add('ok');firstHL(b,ans[0]);firstHL($('#wd'),t[0]);
+   await say(t[0],{slow:1});await say(ans[0],{slow:1});await say(SAY2.fsSame);await wait(500);if(!alive(C))return;
+   await say(SAY2.fsYou);r++;play();return;
+  }
+  await ask();
+  bs.forEach(b=>b.onclick=async()=>{
    if(busy)return;
-   if(+b.dataset.n===n){busy=true;b.classList.add('ok');tone(1);popEl(b);await say(w,{slow:1});await say(pick(PRAISE));if(!alive(C))return;r++;r<N?play():nextStep()}
-   else{miss(b);await wait(300);hear()}
+   if(b.dataset.w===ans[0]){busy=true;b.classList.add('ok');firstHL(b,ans[0]);firstHL($('#wd'),t[0]);tone(1);popEl(b);await say(t[0],{slow:1});await say(ans[0],{slow:1});await say(SAY2.fsSame);if(!alive(C))return;r++;r<N?play():nextStep()}
+   else{miss(b);await say(b.dataset.w);if(alive(C)){await wait(200);say(t[0],{slow:1})}}
   });
+ };
+ play();
+}
+/* القراءة الشاملة (أكتشف الكلمات): أين الكلمة المكتوبة نفسها؟ */
+function wordMatch(Ls,C){
+ const items=VOCAB[Ls.id];const N=4;const order=shuffle(items).slice(0,N);let r=0;
+ const st=frame('أَيْنَ الكَلِمَةُ؟');
+ const play=async()=>{
+  if(!alive(C))return;
+  const t=order[r];const opts=shuffle([t,...shuffle(items.filter(x=>x!==t)).slice(0,2)]);
+  st.innerHTML=`<button class="tile pic bigpic" id="wd"><span class="em">${t[1]}</span><span class="w big3">${t[0]}</span></button><div class="grid g3">${opts.map(([w])=>`<button class="tile wbtn" data-w="${w}">${w}</button>`).join('')}</div>${dots(N,r)}`;
+  const hear=()=>say(t[0]);$('#wd').onclick=hear;
+  setPrompt('اِبْحَثْ عَنْ نَفْسِ الكَلِمَةِ',async()=>{await say(SAY2.wordMatch);hear()});
+  if(r===0)await say(SAY2.wordMatch);if(!alive(C))return;hear();
+  let busy=false;
+  st.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{
+   if(busy)return;
+   if(b.dataset.w===t[0]){busy=true;b.classList.add('ok');tone(1);popEl(b);await say(t[0]);await say(pick(PRAISE));if(!alive(C))return;r++;r<N?play():nextStep()}
+   else{miss(b);say(b.dataset.w)}
+  });
+ };
+ play();
+}
+/* ---------- الكتابة بالإصبع: محرّك تتبّع مشترك ---------- */
+async function tracer(host,shape,onDone){
+ const W=Math.min(host.clientWidth||340,360),H=Math.round(W*(shape.h||1));
+ host.innerHTML=`<div class="trace"><canvas></canvas><button class="round clr" aria-label="امسح">↺</button></div>`;
+ const cv=host.querySelector('canvas'),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const fnt=`700 ${Math.round(H*(shape.size||.62))}px "Noto Naskh Arabic","Baloo Bhaijaan 2",serif`;
+ if(shape.glyph){try{await document.fonts.load(fnt,shape.glyph)}catch(e){}}
+ const drawShape=(c,style)=>{c.save();c.lineCap='round';c.lineJoin='round';
+  if(shape.glyph){c.font=fnt;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';if(style==='mask'){c.fillStyle='#000';c.fillText(shape.glyph,W/2,H*(shape.y||.52))}else{c.fillStyle='rgba(31,95,174,.16)';c.fillText(shape.glyph,W/2,H*(shape.y||.52));c.setLineDash([3,7]);c.lineWidth=2.5;c.strokeStyle='rgba(31,95,174,.75)';c.strokeText(shape.glyph,W/2,H*(shape.y||.52))}}
+  else{c.beginPath();shape.path(c,W,H);if(style==='mask'){c.lineWidth=W*.07;c.strokeStyle='#000';c.stroke()}else{c.lineWidth=W*.07;c.strokeStyle='rgba(31,95,174,.14)';c.stroke();c.setLineDash([2,12]);c.lineWidth=5;c.strokeStyle='rgba(31,95,174,.8)';c.stroke()}}
+  c.restore()};
+ const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');drawShape(o,'mask');
+ const px=o.getImageData(0,0,W,H).data;const T=[];const step=Math.max(8,Math.round(W/34));
+ for(let y=step/2;y<H;y+=step)for(let x=step/2;x<W;x+=step){if(px[((y|0)*W+(x|0))*4+3]>100)T.push([x,y,0])}
+ const R=step*1.6;let hit=0,done=false,last=null,strokes=[];
+ const redraw=()=>{g.clearRect(0,0,W,H);drawShape(g,'guide');g.lineCap='round';g.lineJoin='round';g.lineWidth=W*.05;g.strokeStyle='#ff6a4d';strokes.forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})};
+ redraw();
+ const pos=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ const mark=([x,y])=>{for(const t of T)if(!t[2]&&(t[0]-x)**2+(t[1]-y)**2<R*R){t[2]=1;hit++}};
+ const check=()=>{if(!done&&hit>=T.length*(shape.need||.8)){done=true;onDone()}};
+ cv.onpointerdown=e=>{if(done)return;cv.setPointerCapture(e.pointerId);last=pos(e);strokes.push([last]);mark(last);redraw()};
+ cv.onpointermove=e=>{if(!last||done)return;const p=pos(e);const d=Math.hypot(p[0]-last[0],p[1]-last[1]);const n=Math.ceil(d/4);for(let k=1;k<=n;k++)mark([last[0]+(p[0]-last[0])*k/n,last[1]+(p[1]-last[1])*k/n]);strokes[strokes.length-1].push(p);last=p;redraw()};
+ cv.onpointerup=cv.onpointercancel=()=>{last=null;check()};
+ host.querySelector('.clr').onclick=()=>{if(done)return;strokes=[];T.forEach(t=>t[2]=0);hit=0;redraw()};
+ return {cover:()=>hit/T.length};
+}
+/* أكتب الحرف: منفردًا ثم في أول الكلمة */
+function traceLetter(L,C){
+ const forms=[L.c,L.forms[0][0]];let r=0;
+ const st=frame(`أَكْتُبُ حَرْفَ ${L.n}`);
+ const play=async()=>{
+  if(!alive(C))return;
+  st.innerHTML=`<div id="tr"></div>${dots(forms.length,r)}`;
+  setPrompt(`مَرِّرْ إِصْبَعَكَ عَلَى حَرْفِ <span class="hl ar">${L.c}</span>`,()=>say(SAY2.trace));
+  if(r===0)say(SAY2.trace);
+  await tracer($('#tr'),{glyph:forms[r],size:forms[r].length>1?.5:.62},async()=>{tone(1);await say(pick(PRAISE));if(!alive(C))return;r++;r<forms.length?play():nextStep()});
+ };
+ play();
+}
+/* أرسم الخطوط والأشكال (الفترة التمهيدية) */
+const SHAPES=[
+ {t:'خَطٌّ مِنْ فَوْقُ إِلَى تَحْتُ',p:(c,w,h)=>{c.moveTo(w/2,h*.15);c.lineTo(w/2,h*.85)}},
+ {t:'خَطٌّ أُفُقِيّ',p:(c,w,h)=>{c.moveTo(w*.85,h/2);c.lineTo(w*.15,h/2)}},
+ {t:'خَطٌّ مَائِل',p:(c,w,h)=>{c.moveTo(w*.8,h*.15);c.lineTo(w*.2,h*.85)}},
+ {t:'خَطٌّ مُنْكَسِر',p:(c,w,h)=>{c.moveTo(w*.88,h*.3);[[.72,.7],[.56,.3],[.4,.7],[.24,.3],[.12,.7]].forEach(([x,y])=>c.lineTo(w*x,h*y))}},
+ {t:'دَائِرَة',p:(c,w,h)=>{c.arc(w/2,h/2,w*.3,0,Math.PI*2)}},
+ {t:'خَطٌّ مُتَمَوِّج',p:(c,w,h)=>{c.moveTo(w*.88,h/2);for(let k=0;k<4;k++){const x0=w*(.88-k*.19);c.quadraticCurveTo(x0-w*.095,h*(k%2?.75:.25),x0-w*.19,h/2)}}},
+ {t:'قَوْس',p:(c,w,h)=>{c.moveTo(w*.82,h*.35);c.quadraticCurveTo(w*.5,h*.95,w*.18,h*.35)}}
+];
+function traceShapes(Ls,C){
+ const list=SHAPES;let r=0;
+ const st=frame('أَرْسُمُ بِإِصْبَعِي');
+ const play=async()=>{
+  if(!alive(C))return;
+  const S0=list[r];
+  st.innerHTML=`<div id="tr"></div>${dots(list.length,r)}`;
+  setPrompt(S0.t,()=>say(SAY2.traceLine));
+  if(r===0)say(SAY2.traceLine);
+  await tracer($('#tr'),{path:S0.p,need:.85},async()=>{tone(1);await say(pick(PRAISE));if(!alive(C))return;r++;r<list.length?play():nextStep()});
  };
  play();
 }
@@ -193,7 +287,7 @@ function readWord(Ls,C){
 function testRun(Ls,C){
  const ls=[...Ls.letters];const Q=[];
  shuffle(ls).forEach((c,k)=>{const kind=k%3;Q.push({c,kind})});
- C.score=0;C.byL={};let r=0;const N=Q.length;
+ C.score=0;C.byL={};let r=0;const N=Q.length;C.total=N;
  const st=frame('اِخْتِبَار');
  const answer=async(ok,q)=>{if(ok)C.score++;else{C.byL[q.c]=(C.byL[q.c]||0)+1;S.err[q.c]=(S.err[q.c]||0)+1;cur.miss[cur.step]++}tone(2);await wait(350);if(!alive(C))return;r++;r<N?play():nextStep()};
  const play=async()=>{
